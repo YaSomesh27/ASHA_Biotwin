@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASHA BioTwin | Full-Body Digital Twin & Medicine Safety Lab</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="theme-clinical">
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="navbar">
+    <div class="nav-brand" onclick="showLanding()">
+      <div class="brand-emblem">
+        <span class="pulse-core"></span>
+      </div>
+      <div>
+        <span class="brand-name">ASHA <span class="accent-text">BioTwin</span></span>
+        <span class="brand-tag">Predictive Health & PK/PD Pharmacology Lab</span>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <button class="nav-link active" id="nav-home" onclick="showLanding()">Overview</button>
+      <button class="nav-link" id="nav-workspace" onclick="enterWorkspace('overview')">Diagnostic Lab</button>
+      <button class="nav-link" id="nav-drugs" onclick="enterWorkspace('simulator')">Medicine Tester (31)</button>
+      <button class="nav-link" id="nav-matrix" onclick="enterWorkspace('biomarkers')">Biomarker Matrix</button>
+      <button class="nav-link" id="nav-metrics" onclick="enterWorkspace('metrics')">Model Accuracy & Validation</button>
+    </div>
+
+    <div class="nav-actions">
+      <div class="theme-switcher" title="Switch Visual Palette">
+        <button class="swatch s-clinical active" onclick="setTheme('theme-clinical', this)" title="Clean Clinical Daylight"></button>
+        <button class="swatch s-emerald" onclick="setTheme('theme-emerald', this)" title="Bio-Emerald & Slate"></button>
+        <button class="swatch s-obsidian" onclick="setTheme('theme-obsidian', this)" title="Midnight Bio-Lab"></button>
+      </div>
+      <button class="btn-cta-sm" onclick="enterWorkspace('upload')">Upload Report</button>
+    </div>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: INTRODUCTORY HERO LANDING WITH 3D ROTATING BODY   -->
+  <!-- ========================================================= -->
+  <div id="landingView" class="landing-wrapper">
+    <section class="hero-section">
+      <div class="hero-copy">
+        <div class="hero-pill">
+          <span class="dot"></span> Trained on 3,000 Clinical Profiles & 500 Healthy Baselines
+        </div>
+        <h1>
+          Your Full-Body Checkup, Decoded Into a <span class="gradient-heading">3D Digital Bio-Twin.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Upload your full-body blood & vital checkup report. <strong>ASHA BioTwin</strong> runs 7 trained Random Forest classifiers across 34 physiological features to pinpoint <strong>what condition you have</strong>, <strong>why it is occurring</strong>, and simulates <strong>organ clearance safety</strong> on any doctor-prescribed medicine before you take it.
+        </p>
+
+        <div class="hero-cta-group">
+          <button class="btn-hero-primary" onclick="enterWorkspace('upload')">
+            <span>📤</span> Upload Checkup Report
+          </button>
+          <button class="btn-hero-secondary" onclick="launchDemoCase('metabolic')">
+            <span>🧬</span> Explore Live Patient Bio-Twin
+          </button>
+          <button class="btn-hero-secondary" onclick="enterWorkspace('metrics')">
+            <span>📈</span> View Model Metrics
+          </button>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <strong id="heroSpecificity">99%+</strong>
+            <span>Healthy Baseline Specificity</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
+            <strong>7 Models</strong>
+            <span>Trained Random Forests</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
+            <strong>31 Drugs</strong>
+            <span>PK/PD Safety Simulator</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D ROTATING HUMAN BODY HOLOGRAM STAGE -->
+      <div class="hero-visual-stage">
+        <div class="holo-frame">
+          <div class="holo-hud-top">
+            <span class="hud-badge">3D ANATOMICAL TELEMETRY</span>
+            <span class="hud-status">ML CLASSIFIERS ACTIVE</span>
+          </div>
+
+          <div id="body3dContainer" class="body-3d-canvas"></div>
+
+          <div class="organ-float-tag tag-brain" onclick="launchDemoCase('renal_anemia')">
+            <span class="node-dot teal"></span> Neuro & Thyroid Axis
+          </div>
+          <div class="organ-float-tag tag-heart" onclick="launchDemoCase('metabolic')">
+            <span class="node-dot rose"></span> Cardiovascular & Lipids
+          </div>
+          <div class="organ-float-tag tag-liver" onclick="launchDemoCase('metabolic')">
+            <span class="node-dot amber"></span> Hepatic Clearance (ALT/AST)
+          </div>
+          <div class="organ-float-tag tag-kidney" onclick="launchDemoCase('renal_anemia')">
+            <span class="node-dot indigo"></span> Renal Filtration (eGFR)
+          </div>
+
+          <div class="holo-hud-bottom">
+            <span>Drag to rotate 360° • Click any organ node to inspect</span>
+            <span class="hud-coords">ENGINE: ASHA-RF-3000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-section">
+      <div class="section-header-center">
+        <span class="eyebrow-tag">CLINICAL ARCHITECTURE</span>
+        <h2>How ASHA BioTwin Works</h2>
+        <p>Combining supervised machine learning diagnostics with deterministic organ-clearance pharmacology.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num step-blue">01</div>
+          <h3>Full-Body Checkup Ingestion</h3>
+          <p>Upload JSON, CSV, PDF, or text lab reports—or edit 33+ vitals, CBC, liver, kidney, lipid, glucose, and thyroid parameters directly.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num step-teal">02</div>
+          <h3>Trained Multi-Condition Classifiers</h3>
+          <p>Seven Random Forest models trained on stratified clinical cohorts evaluate multi-biomarker patterns and explain root causes with feature importances.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num step-violet">03</div>
+          <h3>In-Silico Medicine Safety Lab</h3>
+          <p>Tests prescribed medicines and dosages against liver enzymes, kidney filtration (eGFR), and dose ceilings to verify safety and therapeutic benefit.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: CLINICAL DIAGNOSTIC & MEDICINE LAB WORKSPACE      -->
+  <!-- ========================================================= -->
+  <div id="workspaceView" class="workspace-wrapper" style="display:none;">
+    <div class="workspace-toolbar">
+      <div class="toolbar-left">
+        <span class="toolbar-label">Simulation Profile:</span>
+        <button class="preset-pill active" id="btn-case-metabolic" onclick="loadSample('metabolic', this)">Case 1: Diabetes + Fatty Liver</button>
+        <button class="preset-pill" id="btn-case-renal" onclick="loadSample('renal_anemia', this)">Case 2: Kidney Stress + Anemia</button>
+        <button class="preset-pill" id="btn-case-healthy" onclick="loadSample('healthy', this)">Case 3: Healthy Baseline</button>
+      </div>
+      <div class="toolbar-tabs">
+        <button class="w-tab active" data-tab="overview" onclick="switchWorkspaceTab('overview')">1. Diagnosis & Safe Rx</button>
+        <button class="w-tab" data-tab="simulator" onclick="switchWorkspaceTab('simulator')">2. Virtual Medicine Lab</button>
+        <button class="w-tab" data-tab="biomarkers" onclick="switchWorkspaceTab('biomarkers')">3. Biomarker Matrix</button>
+        <button class="w-tab" data-tab="metrics" onclick="switchWorkspaceTab('metrics')">4. Model Validation</button>
+        <button class="w-tab" data-tab="upload" onclick="switchWorkspaceTab('upload')">5. Upload / Edit</button>
+      </div>
+    </div>
+
+    <!-- Patient Diagnostic Summary Banner + Mini 3D Bio-Twin -->
+    <div class="summary-hero-card">
+      <div class="summary-text-col">
+        <div class="eyebrow-tag">TRAINED DIAGNOSTIC VERDICT</div>
+        <h2 id="headlineDiagnosis">Analyzing patient biomarkers...</h2>
+        <div class="patient-chips" id="patientChips"></div>
+      </div>
+
+      <div class="summary-right-col">
+        <div id="miniBody3d" class="mini-body-box" title="Live Organ Status Bio-Twin"></div>
+        <div class="health-score-card">
+          <div class="hs-val" id="wellnessScore">--</div>
+          <div class="hs-lbl">Bio-Twin Score</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 1: DIAGNOSIS & SAFE PRESCRIPTION -->
+    <div id="wtab-overview" class="wtab-content active">
+      <div class="organ-telemetry-grid" id="organGrid"></div>
+
+      <!-- ML Risk Probability Bar Strip -->
+      <div class="surface-card">
+        <div class="card-top">
+          <h3>Trained Classifier Risk Probabilities (7 Condition Models)</h3>
+          <span class="badge-info">Decision Threshold: 55%</span>
+        </div>
+        <div class="ml-prob-grid" id="mlProbGrid"></div>
+      </div>
+
+      <!-- Minor / Borderline Lab Findings Card (Lal PathLabs Reference Parity) -->
+      <div class="surface-card" id="minorAlertsCard" style="display:none;">
+        <div class="card-top">
+          <h3>Borderline / Out-of-Reference Lab Markers</h3>
+          <span class="badge-neutral" id="minorAlertCount">0 Flags</span>
+        </div>
+        <p class="card-desc">
+          Individual lab measurements outside standard reference intervals (e.g., elevated eosinophils or direct bilirubin), even when no multi-marker disease cluster is predicted.
+        </p>
+        <div id="minorAlertsList" class="cards-stack"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>Diagnosed Conditions & Root Causes</h3>
+            <span class="badge-neutral" id="diseaseCountBadge">0 Conditions</span>
+          </div>
+          <div id="diseasesList" class="cards-stack"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>Organ-Verified Safe Prescription Plan</h3>
+            <span class="badge-success">PK/PD Cleared</span>
+          </div>
+          <p class="card-desc">
+            Automatically cross-checked against your liver (AST/ALT), kidney (eGFR/Creatinine), and electrolyte thresholds.
+          </p>
+          <div id="autoRxList" class="cards-stack"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 2: VIRTUAL MEDICINE LAB (31 DRUGS) -->
+    <div id="wtab-simulator" class="wtab-content">
+      <!-- Minor / Borderline Lab Findings Card (Lal PathLabs Reference Parity) -->
+      <div class="surface-card" id="minorAlertsCard" style="display:none;">
+        <div class="card-top">
+          <h3>Borderline / Out-of-Reference Lab Markers</h3>
+          <span class="badge-neutral" id="minorAlertCount">0 Flags</span>
+        </div>
+        <p class="card-desc">
+          Individual lab measurements outside standard reference intervals (e.g., elevated eosinophils or direct bilirubin), even when no multi-marker disease cluster is predicted.
+        </p>
+        <div id="minorAlertsList" class="cards-stack"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>Pharmacopoeia Catalog (<span id="medTotalCount">31</span> Medicines)</h3>
+          </div>
+          <div class="search-row">
+            <input type="text" id="medSearch" placeholder="Search drug, salt, or disease (e.g., Diabetes, Liver, BP)..." oninput="filterMedicineCatalog()" />
+            <select id="medCatFilter" onchange="filterMedicineCatalog()">
+              <option value="ALL">All Drug Classes</option>
+            </select>
+          </div>
+          <div class="med-list-scroll" id="medCatalogList"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>In-Silico Drug Safety & Benefit Tester</h3>
+            <span class="badge-info">Live Organ Simulation</span>
+          </div>
+          <p class="card-desc">
+            Enter the medicine and dosage prescribed by your doctor to test whether your liver and kidneys can safely clear it and whether your labs actually need it.
+          </p>
+          <div class="sim-form-box">
+            <label>Select Prescribed Medicine
+              <select id="simMedSelect" onchange="onSelectDrugForSim()"></select>
+            </label>
+            <div class="form-row-2">
+              <label>Dose per Intake (mg)
+                <input type="number" step="0.01" id="simDose" value="500" />
+              </label>
+              <label>Doses per Day
+                <input type="number" id="simFreq" value="2" min="1" max="8" />
+              </label>
+            </div>
+            <button class="btn-hero-primary full-w" onclick="runDrugSimulation()">
+              Run Organ Clearance & Safety Simulation
+            </button>
+          </div>
+          <div id="simResultOutput" class="sim-result-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 3: FULL BIOMARKER MATRIX -->
+    <div id="wtab-biomarkers" class="wtab-content">
+      <div class="surface-card">
+        <div class="card-top">
+          <h3>Full-Body Biomarker Matrix vs. Synthetic Healthy Cohort</h3>
+          <span class="badge-info" id="markerStatsBadge"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Biomarker</th>
+                <th>Your Result</th>
+                <th>Healthy Cohort Range</th>
+                <th>Cohort Position</th>
+                <th>Z-Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="biomarkerTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 4: TRAINED MODEL ACCURACY & FEATURE IMPORTANCE -->
+    <div id="wtab-metrics" class="wtab-content">
+      <div class="surface-card">
+        <div class="card-top">
+          <h3>ASHA BioTwin — Hold-Out Test Set Evaluation Metrics</h3>
+          <span class="badge-success" id="metricsAlgoBadge">RandomForestClassifier</span>
+        </div>
+        <p class="card-desc" id="metricsOverviewText"></p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Clinical Condition Model</th>
+                <th>Test Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>ROC-AUC</th>
+                <th>Top Predictive Biomarkers (Feature Importance)</th>
+              </tr>
+            </thead>
+            <tbody id="metricsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 5: UPLOAD OR EDIT REPORT -->
+    <div id="wtab-upload" class="wtab-content">
+      <!-- Minor / Borderline Lab Findings Card (Lal PathLabs Reference Parity) -->
+      <div class="surface-card" id="minorAlertsCard" style="display:none;">
+        <div class="card-top">
+          <h3>Borderline / Out-of-Reference Lab Markers</h3>
+          <span class="badge-neutral" id="minorAlertCount">0 Flags</span>
+        </div>
+        <p class="card-desc">
+          Individual lab measurements outside standard reference intervals (e.g., elevated eosinophils or direct bilirubin), even when no multi-marker disease cluster is predicted.
+        </p>
+        <div id="minorAlertsList" class="cards-stack"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>Upload Full-Body Checkup Report</h3>
+          </div>
+          <label class="drop-area">
+            <input type="file" id="reportUploadInput" accept=".json,.csv,.pdf,.txt" onchange="handleReportUpload(event)" />
+            <div class="drop-emoji">📄</div>
+            <strong>Drop your checkup report here or click to browse</strong>
+            <span>Supports .JSON, .CSV, .PDF, or .TXT diagnostic reports</span>
+          </label>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>Edit Patient Vitals & Lab Biomarkers</h3>
+          </div>
+          <div class="edit-grid">
+            <label>Age <input type="number" id="m_age" value="44" /></label>
+            <label>Sex
+              <select id="m_sex">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </label>
+            <label>BMI (kg/m²) <input type="number" step="0.1" id="m_bmi" value="28.4" /></label>
+            <label>Systolic BP <input type="number" id="m_sbp" value="142" /></label>
+            <label>Diastolic BP <input type="number" id="m_dbp" value="91" /></label>
+            <label>Heart Rate <input type="number" id="m_hr" value="82" /></label>
+            <label>Temp (°C) <input type="number" step="0.1" id="m_temp" value="36.8" /></label>
+            <label>Fasting Glucose <input type="number" step="0.1" id="m_gluc" value="138" /></label>
+            <label>HbA1c (%) <input type="number" step="0.1" id="m_hba1c" value="6.8" /></label>
+            <label>Total Chol. <input type="number" step="0.1" id="m_tc" value="234" /></label>
+            <label>LDL Chol. <input type="number" step="0.1" id="m_ldl" value="154" /></label>
+            <label>HDL Chol. <input type="number" step="0.1" id="m_hdl" value="38" /></label>
+            <label>Triglycerides <input type="number" step="0.1" id="m_tg" value="210" /></label>
+            <label>ALT / SGPT <input type="number" id="m_alt" value="128" /></label>
+            <label>AST / SGOT <input type="number" id="m_ast" value="84" /></label>
+            <label>Bilirubin <input type="number" step="0.1" id="m_bili" value="1.1" /></label>
+            <label>Creatinine <input type="number" step="0.01" id="m_creat" value="0.98" /></label>
+            <label>eGFR <input type="number" step="0.1" id="m_egfr" value="94" /></label>
+            <label>Potassium (K+) <input type="number" step="0.1" id="m_k" value="4.3" /></label>
+            <label>Hemoglobin <input type="number" step="0.1" id="m_hb" value="14.5" /></label>
+            <label>WBC (10³/µL) <input type="number" step="0.1" id="m_wbc" value="7.2" /></label>
+            <label>MCV (fL) <input type="number" step="0.1" id="m_mcv" value="88" /></label>
+            <label>TSH (mIU/L) <input type="number" step="0.01" id="m_tsh" value="2.3" /></label>
+            <label>Alcohol Use
+              <select id="m_alc">
+                <option value="None">None</option>
+                <option value="Occasional">Occasional</option>
+                <option value="Regular">Regular</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn-hero-primary full-w" onclick="submitManualForm()">
+            Analyze Updated Biomarkers
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    ASHA BioTwin • Trained Tabular Clinical Classifiers & PK/PD Pharmacology Simulation Prototype
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
